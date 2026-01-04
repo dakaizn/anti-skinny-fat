@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anti Skinny Fat</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#020617;
+  --main:#38bdf8;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  padding:20px;
+  text-align:center;
+}
+h1{margin:0;color:var(--main)}
+.small{color:var(--muted);font-size:14px}
+.container{
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+}
+.card{
+  background:var(--card);
+  border-radius:14px;
+  padding:15px;
+}
+h2{margin-top:0;color:var(--main);font-size:18px}
+.stat-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.stat{
+  background:#020617;
+  border-radius:12px;
+  padding:12px;
+  text-align:center;
+}
+.stat b{font-size:22px;color:var(--main)}
+label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:8px 0;
+}
+input[type="checkbox"]{width:20一;height:20px}
+input[type="number"]{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  margin-top:5px;
+  font-size:16px;
+}
+button{
+  width:100%;
+  margin-top:10px;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:var(--main);
+  color:#000;
+  font-size:16px;
+  font-weight:600;
+}
+footer{
+  text-align:center;
+  padding:15px;
+  font-size:13px;
+  color:var(--muted);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🔥 Anti Skinny Fat</h1>
+  <p class="small">Consistency beats motivation</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+  <div class="stat-grid">
+    <div class="stat">
+      <div>Total Days</div>
+      <b id="days">0</b>
+    </div>
+    <div class="stat">
+      <div>Streak 🔥</div>
+      <b id="streak">0</b>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>✅ Today</h2>
+  <label><input type="checkbox" class="check"> Ate 3 meals</label>
+  <label><input type="checkbox" class="check"> Drank the shake</label>
+  <label><input type="checkbox" class="check"> Trained</label>
+  <label><input type="checkbox" class="check"> Slept well</label>
+</div>
+
+<div class="card">
+  <h2>📈 Weekly Weight</h2>
+  <input type="number" id="weight" step="0.1" placeholder="e.g. 56.4">
+  <button onclick="saveWeight()">Save weight</button>
+  <p class="small" id="history"></p>
+</div>
+
+</div>
+
+<footer>Daily discipline</footer>
+
+<script>
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js");
+}
+
+const today = new Date().toDateString();
+const data = JSON.parse(localStorage.getItem("data")) || {
+  days:0,
+  streak:0,
+  lastDay:"",
+  checks:{},
+  weights:[]
+};
+
+if(data.lastDay !== today){
+  data.days++;
+  if(data.lastDay){
+    const diff = (new Date(today)-new Date(data.lastDay))/(1000*60*60*24);
+    data.streak = diff <= 1 ? data.streak + 1 : 1;
+  } else {
+    data.streak = 1;
+  }
+  data.lastDay = today;
+  data.checks[today] = [];
+}
+
+document.getElementById("days").innerText = data.days;
+document.getElementById("streak").innerText = data.streak;
+
+document.querySelectorAll(".check").forEach((box,i)=>{
+  if(data.checks[today]?.includes(i)) box.checked = true;
+  box.onchange = () => {
+    if(box.checked) data.checks[today].push(i);
+    else data.checks[today] = data.checks[today].filter(x => x !== i);
+    save();
+  };
+});
+
+function saveWeight(){
+  const w = document.getElementById("weight").value;
+  if(!w) return;
+  data.weights.push(new Date().toLocaleDateString()+" – "+w+" kg");
+  save();
+  showWeights();
+  document.getElementById("weight").value="";
+}
+
+function showWeights(){
+  document.getElementById("history").innerText =
+    data.weights.slice(-5).join(" | ");
+}
+
+function save(){
+  localStorage.setItem("data", JSON.stringify(data));
+}
+
+showWeights();
+save();
+</script>
+
+</body>
+</html>
